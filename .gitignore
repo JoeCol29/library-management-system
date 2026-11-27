@@ -1,4 +1,9 @@
+node_modules/
+dist/
 .env
-node_modules
-.env
-node_modules
+*.db
+*.db-journal
+.DS_Store
+
+
+/generated/prisma

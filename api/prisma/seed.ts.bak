@@ -1,0 +1,39 @@
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  // Seed genres
+  const sciFi = await prisma.genre.create({ data: { name: 'Science Fiction' } });
+  const fantasy = await prisma.genre.create({ data: { name: 'Fantasy' } });
+
+  // Seed books
+  const books = [
+    { title: 'Dune', author: 'Frank Herbert', isbn: '9780441013593', genreId: sciFi.id },
+    { title: 'Neuromancer', author: 'William Gibson', isbn: '9780441510782', genreId: sciFi.id },
+    { title: 'The Hobbit', author: 'J.R.R. Tolkien', isbn: '9780547928227', genreId: fantasy.id },
+  ];
+  await prisma.book.createMany({ data: books });
+
+  // Seed admin user
+  const bcrypt = await import('bcrypt');
+  const hashedPassword = await bcrypt.hash('admin123', 10);
+  await prisma.user.create({
+    data: {
+      username: 'admin',
+      name: 'Admin',
+      email: 'admin@library.com',
+      password: hashedPassword,
+      role: 'ADMIN',
+    },
+  });
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
