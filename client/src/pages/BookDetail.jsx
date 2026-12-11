@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -8,6 +9,7 @@ export default function BookDetail() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { items, addBook, removeBook } = useReadingList();
 
   useEffect(() => {
     async function fetchBook() {
@@ -48,6 +50,7 @@ export default function BookDetail() {
   }
 
   const isAvailable = typeof book.available === 'number' ? book.available > 0 : true;
+  const isSaved = items.some((item) => item.id === book.id);
 
   return (
     <div className="detail-container">
@@ -62,6 +65,14 @@ export default function BookDetail() {
           {book.genre?.name && <span className="genre-badge">{book.genre.name}</span>}
           <h1 className="detail-title">{book.title}</h1>
           <h2 className="detail-author">by {book.author}</h2>
+
+          <button
+            type="button"
+            onClick={() => (isSaved ? removeBook(book.id) : addBook(book))}
+            style={{ marginBottom: '1rem' }}
+          >
+            {isSaved ? 'Remove from Reading List' : 'Add to Reading List'}
+          </button>
 
           <div className="meta-grid">
             <div className="meta-item">

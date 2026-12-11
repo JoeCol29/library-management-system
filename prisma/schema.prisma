@@ -8,13 +8,14 @@ datasource db {
 }
 
 model User {
-  id       Int    @id @default(autoincrement())
-  username String @unique
-  email    String @unique
+  id       Int       @id @default(autoincrement())
+  username String    @unique
+  email    String    @unique
   password String
-  name     String @default("Member")
-  role     String @default("USER")
+  name     String    @default("Member")
+  role     String    @default("USER")
   books    Book[]
+  bookings Booking[]
 }
 
 model Genre {
@@ -24,15 +25,35 @@ model Genre {
 }
 
 model Book {
-  id           Int    @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   createdAt    DateTime @default(now())
   title        String
   author       String
-  isbn         String @unique
-  totalCopies  Int    @default(1)
-  available    Int    @default(1)
+  isbn         String   @unique
+  totalCopies  Int      @default(1)
+  available    Int      @default(1)
   genreId      Int
-  genre        Genre  @relation(fields: [genreId], references: [id])
+  genre        Genre    @relation(fields: [genreId], references: [id])
   borrowedById Int?
-  borrowedBy   User?  @relation(fields: [borrowedById], references: [id])
+  borrowedBy   User?    @relation(fields: [borrowedById], references: [id])
 }
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  capacity Int       @default(4)
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  date      String
+  startTime String
+  endTime   String
+  spaceId   Int
+  space     Space    @relation(fields: [spaceId], references: [id])
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
