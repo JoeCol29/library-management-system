@@ -21,7 +21,7 @@ export default function Navbar() {
         <nav className="nav-links" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
           <Link to="/">Catalog</Link>
           <Link to="/bookings">Book Space</Link>
-          <span>Reading List ({count})</span>
+          <Link to="/reading-list">Reading List ({count})</Link>
           {token ? (
             <button type="button" onClick={handleLogout}>
               Logout
@@ -37,4 +37,3 @@ export default function Navbar() {
     </header>
   );
 }
-

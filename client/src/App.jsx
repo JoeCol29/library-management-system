@@ -7,6 +7,7 @@ import BookDetail from './pages/BookDetail';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import SpaceBookingPage from './pages/SpaceBookingPage';
+import ReadingListPage from './pages/ReadingListPage';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/books/:id" element={<BookDetail />} />
+            <Route path="/reading-list" element={<ReadingListPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route
@@ -34,4 +36,3 @@ export default function App() {
     </ReadingListProvider>
   );
 }
-
