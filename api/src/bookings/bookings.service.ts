@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -39,6 +45,7 @@ export class BookingsService {
         endTime: dto.endTime,
         userId,
       },
+      include: { space: true },
     });
   }
 
@@ -48,5 +55,20 @@ export class BookingsService {
       include: { space: true },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     });
+  }
+
+  async cancel(userId: number, bookingId: number) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found.');
+    }
+    if (booking.userId !== userId) {
+      throw new ForbiddenException('You can only cancel your own bookings.');
+    }
+
+    return this.prisma.booking.delete({ where: { id: bookingId } });
   }
 }

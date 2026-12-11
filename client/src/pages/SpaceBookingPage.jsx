@@ -1,14 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function SpaceBookingPage() {
   const [spaces, setSpaces] = useState([]);
+  const [bookings, setBookings] = useState([]);
   const [spaceId, setSpaceId] = useState('');
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [status, setStatus] = useState('');
+
+  const loadMyBookings = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/bookings`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setBookings(Array.isArray(data) ? data : data.data || []);
+      }
+    } catch {
+      // Keep form usable even if bookings fetch fails
+    }
+  }, []);
 
   useEffect(() => {
     async function loadSpaces() {
@@ -36,8 +52,10 @@ export default function SpaceBookingPage() {
         setStatus('Could not reach the API server.');
       }
     }
+
     loadSpaces();
-  }, []);
+    loadMyBookings();
+  }, [loadMyBookings]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -69,6 +87,27 @@ export default function SpaceBookingPage() {
     }
 
     setStatus('Space booked successfully.');
+    setDate('');
+    setStartTime('');
+    setEndTime('');
+    loadMyBookings();
+  }
+
+  async function handleCancel(bookingId) {
+    setStatus('');
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_URL}/bookings/${bookingId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) {
+      setStatus('Could not cancel booking.');
+      return;
+    }
+
+    setStatus('Booking cancelled.');
+    setBookings((prev) => prev.filter((b) => b.id !== bookingId));
   }
 
   return (
@@ -83,7 +122,7 @@ export default function SpaceBookingPage() {
             {spaces.length === 0 && <option value="">No spaces available</option>}
             {spaces.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {s.name} (Cap: {s.capacity})
               </option>
             ))}
           </select>
@@ -121,7 +160,36 @@ export default function SpaceBookingPage() {
 
         <button type="submit">Confirm Booking</button>
       </form>
+
+      <hr style={{ margin: '2rem 0' }} />
+
+      <h3>My Bookings ({bookings.length})</h3>
+      {bookings.length === 0 ? (
+        <p>You have no active space reservations.</p>
+      ) : (
+        <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.75rem' }}>
+          {bookings.map((b) => (
+            <li
+              key={b.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '0.75rem 1rem',
+                border: '1px solid #ddd',
+                borderRadius: '6px',
+              }}
+            >
+              <div>
+                <strong>{b.space?.name || `Space #${b.spaceId}`}</strong> — {b.date} ({b.startTime}–{b.endTime})
+              </div>
+              <button type="button" onClick={() => handleCancel(b.id)}>
+                Cancel
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
-
