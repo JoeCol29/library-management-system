@@ -1,65 +1,64 @@
-# Library Management System
+# 📚 Library Management System
 
-## Schema Decisions
-
-The Book model stores a genreId foreign key pointing at the Genre table rather than embedding genre details inside each book record.
-
-Data integrity - a genre name lives in exactly one row, so renaming or editing it never leaves stale copies scattered across book records.
-
-Storage efficiency - repeating the same genre string on hundreds of books wastes space compared to a single ID reference.
-
-Query flexibility - Prisma can traverse the relation to fetch all books in Science or each genre with its book count without scanning and matching text values.
-
-## Stretch: Review model
-
-An optional Review model (bookId, userId, rating, comment) adds a many-to-many style relation between User and Book, letting patrons attach ratings and comments to titles they have read.
-
-## Prisma vs. document databases
-
-In MongoDB I would embed a small array of tags directly on each book document for fast reads. In Prisma/Postgres that same convenience costs update anomalies, so relations plus joins replace embedding - more explicit wiring but far cleaner consistency when data changes.
+A full-stack library catalog, personal reading list, and study space booking application built with **React**, **NestJS**, **Prisma**, and **SQLite**.
 
 ---
 
-## Backend API Setup & Reference (NestJS)
+## ✨ Key Features
 
-A RESTful backend API for managing the library catalog, built with **NestJS**, **Prisma ORM**, **SQLite**, and **JWT Role-Based Access Control (RBAC)**.
+- **Book Catalog & Search:** Browse, filter by genre, sort by title/author, and view detailed availability for library books.
+- **Persistent Reading List:** Global state managed with React `Context + useReducer` and synchronized with `localStorage`, featuring a live navbar counter and dedicated `/reading-list` management view (`Add`, `Remove`, `Clear List`).
+- **Authentication & Protected Routes:** Controlled `/login` and `/register` forms backed by JWT authentication, with a `ProtectedRoute` wrapper that preserves the user's intended destination.
+- **Study Space Reservations & Conflict Detection:** Interactive booking form using native HTML date/time inputs, backend overlap validation (`HTTP 409 Conflict` for double-booked slots), and a live **My Bookings** dashboard with self-service cancellation.
 
-### Features
-- **Authentication & RBAC:** Registration and login (`POST /auth/register`, `POST /auth/login`) with `bcrypt` password hashing, JWT authentication, and `@Roles('LIBRARIAN')` route protection.
-- **Rate Limiting:** Login route protected against brute-force attempts via `@nestjs/throttler`.
-- **Catalog CRUD & Querying:** Full CRUD for **Genres** (`/genres`) and **Books** (`/books`), including `genreId` filtering, `title`/`author` search, and `page`/`limit` pagination.
-- **User Profile:** Authenticated profile lookup (`GET /users/profile`).
+---
 
-### Getting Started
+## 🗂️ Project Structure
+
+```text
+library-management-system/
+├── api/                  # NestJS REST API (Auth, Books, Genres, Users, Spaces, Bookings)
+│   └── prisma/           # SQLite schema & migrations
+└── client/               # React + Vite frontend
+    └── src/
+        ├── components/   # Navbar, ProtectedRoute, BookGrid, SearchBar
+        ├── context/      # ReadingListContext (useReducer + localStorage)
+        └── pages/        # HomePage, BookDetail, ReadingListPage, LoginPage, RegisterPage, SpaceBookingPage
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Start the NestJS API (`http://localhost:3000`)
 
 ```bash
 cd api
 npm install
-cp .env.example .env
-npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate dev
 npm run start:dev
 ```
 
-The server runs on **`http://localhost:3000`**.
+### 2. Start the React Client (`http://localhost:5173`)
 
-### API Endpoints
+```bash
+cd client
+npm install
+npm run dev
+```
 
-| Method | Endpoint | Access | Description |
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/auth/register` | Public | Register a `MEMBER` or `LIBRARIAN` account |
-| `POST` | `/auth/login` | Public (Rate-limited) | Authenticate and receive a JWT `access_token` |
-| `GET` | `/users/profile` | Authenticated | View the logged-in user's profile |
-| `GET` | `/genres` | Public | List all genres |
-| `GET` | `/genres/:id` | Public | Get a single genre and its books |
-| `POST` | `/genres` | `LIBRARIAN` | Create a new genre |
-| `PATCH` | `/genres/:id` | `LIBRARIAN` | Update a genre |
-| `DELETE` | `/genres/:id` | `LIBRARIAN` | Delete a genre |
-| `GET` | `/books` | Public | List books (`?genreId=`, `?search=`, `?page=`, `?limit=`) |
-| `GET` | `/books/:id` | Public | Get a single book by ID |
-| `POST` | `/books` | `LIBRARIAN` | Create a new book |
-| `PATCH` | `/books/:id` | `LIBRARIAN` | Update a book |
-| `DELETE` | `/books/:id` | `LIBRARIAN` | Delete a book |
-
-### Postman Collection
-Import **`docs/postman_collection.json`** into Postman to test all endpoints.
+| `POST` | `/auth/register` | Public | Register a new member account |
+| `POST` | `/auth/login` | Public | Authenticate and receive a JWT |
+| `GET` | `/books` | Public | List, search, and filter catalog books |
+| `GET` | `/books/:id` | Public | Retrieve details for a single book |
+| `GET` | `/genres` | Public | List all book genres |
+| `GET` | `/spaces` | Public | List available study rooms and capacities |
+| `GET` | `/bookings` | Bearer JWT | Fetch the logged-in user's active bookings |
+| `POST` | `/bookings` | Bearer JWT | Create a booking (`409` if slot overlaps) |
+| `DELETE` | `/bookings/:id` | Bearer JWT | Cancel an existing reservation |
