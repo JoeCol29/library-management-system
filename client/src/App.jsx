@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import SpaceBookingPage from './pages/SpaceBookingPage';
 import ReadingListPage from './pages/ReadingListPage';
+import AdminPage from './pages/AdminPage';
 
 export default function App() {
   return (
@@ -27,6 +28,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <SpaceBookingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminPage />
                 </ProtectedRoute>
               }
             />

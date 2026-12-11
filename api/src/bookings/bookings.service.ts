@@ -5,16 +5,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateBookingDto } from './dto/create-booking.dto';
 
 @Injectable()
 export class BookingsService {
   constructor(private prisma: PrismaService) {}
 
-  async create(
-    userId: number,
-    dto: { spaceId: number; date: string; startTime: string; endTime: string },
-  ) {
+  async create(userId: number, dto: CreateBookingDto) {
     if (!dto.spaceId || !dto.date || !dto.startTime || !dto.endTime) {
       throw new BadRequestException('All booking fields are required.');
     }
@@ -26,6 +25,7 @@ export class BookingsService {
       where: {
         spaceId: Number(dto.spaceId),
         date: dto.date,
+        status: BookingStatus.CONFIRMED,
         AND: [
           { startTime: { lt: dto.endTime } },
           { endTime: { gt: dto.startTime } },
@@ -51,9 +51,19 @@ export class BookingsService {
 
   findForUser(userId: number) {
     return this.prisma.booking.findMany({
-      where: { userId },
+      where: { userId, status: BookingStatus.CONFIRMED },
       include: { space: true },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+    });
+  }
+
+  findAllAdmin() {
+    return this.prisma.booking.findMany({
+      include: {
+        space: true,
+        user: { select: { id: true, email: true, name: true } },
+      },
+      orderBy: [{ date: 'desc' }, { startTime: 'asc' }],
     });
   }
 
@@ -69,6 +79,9 @@ export class BookingsService {
       throw new ForbiddenException('You can only cancel your own bookings.');
     }
 
-    return this.prisma.booking.delete({ where: { id: bookingId } });
+    return this.prisma.booking.update({
+      where: { id: bookingId },
+      data: { status: BookingStatus.CANCELLED },
+    });
   }
 }

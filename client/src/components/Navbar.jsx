@@ -22,6 +22,7 @@ export default function Navbar() {
           <Link to="/">Catalog</Link>
           <Link to="/bookings">Book Space</Link>
           <Link to="/reading-list">Reading List ({count})</Link>
+          <Link to="/admin">Admin</Link>
           {token ? (
             <button type="button" onClick={handleLogout}>
               Logout
