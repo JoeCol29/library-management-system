@@ -84,3 +84,9 @@ npm run dev
 | `POST` | `/bookings` | Bearer JWT | Create a booking (`409` if slot overlaps) |
 | `GET` | `/bookings/admin` | Librarian | View all space bookings across the library |
 | `DELETE` | `/bookings/:id` | Bearer JWT | Cancel an existing reservation |
+
+---
+
+## 📸 Live Application Screenshot
+
+![Library Management System Live Catalog](docs/screenshots/catalog.png)
