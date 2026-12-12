@@ -90,3 +90,19 @@ npm run dev
 ## 📸 Live Application Screenshot
 
 ![Library Management System Live Catalog](docs/screenshots/catalog.png)
+
+---
+
+## 📸 Application Screenshots
+
+### Book Catalog & Genre Filtering
+![Catalog View](https://githubusercontent.com)
+
+### Book Reviews & Star Ratings (Advanced Feature)
+![Book Reviews & Star Ratings](https://githubusercontent.com)
+
+### Study Space Booking & My Bookings
+![Study Space Booking](https://githubusercontent.com)
+
+### Librarian Admin Dashboard
+![Librarian Admin Dashboard](https://githubusercontent.com)
