@@ -1,11 +1,90 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
 
 @Injectable()
-export class BooksService {
+export class BooksService implements OnModuleInit {
   constructor(private prisma: PrismaService) {}
+
+  async onModuleInit() {
+    const count = await this.prisma.book.count();
+    if (count === 0) {
+      const fiction = await this.prisma.genre.upsert({
+        where: { name: 'Fiction' },
+        update: {},
+        create: { name: 'Fiction', description: 'Literary and contemporary fiction' },
+      });
+      const scifi = await this.prisma.genre.upsert({
+        where: { name: 'Science Fiction' },
+        update: {},
+        create: { name: 'Science Fiction', description: 'Speculative and futuristic worlds' },
+      });
+      const tech = await this.prisma.genre.upsert({
+        where: { name: 'Technology' },
+        update: {},
+        create: { name: 'Technology', description: 'Software engineering and computer science' },
+      });
+      const history = await this.prisma.genre.upsert({
+        where: { name: 'History' },
+        update: {},
+        create: { name: 'History', description: 'World history and biographies' },
+      });
+
+      await this.prisma.book.createMany({
+        data: [
+          {
+            title: 'Clean Code',
+            author: 'Robert C. Martin',
+            isbn: '978-0132350884',
+            totalCopies: 5,
+            available: 5,
+            genreId: tech.id,
+          },
+          {
+            title: 'Designing Data-Intensive Applications',
+            author: 'Martin Kleppmann',
+            isbn: '978-1449373320',
+            totalCopies: 3,
+            available: 3,
+            genreId: tech.id,
+          },
+          {
+            title: 'Dune',
+            author: 'Frank Herbert',
+            isbn: '978-0441172719',
+            totalCopies: 4,
+            available: 4,
+            genreId: scifi.id,
+          },
+          {
+            title: 'The Left Hand of Darkness',
+            author: 'Ursula K. Le Guin',
+            isbn: '978-0441478125',
+            totalCopies: 2,
+            available: 2,
+            genreId: scifi.id,
+          },
+          {
+            title: 'Things Fall Apart',
+            author: 'Chinua Achebe',
+            isbn: '978-0385474542',
+            totalCopies: 6,
+            available: 6,
+            genreId: fiction.id,
+          },
+          {
+            title: 'Sapiens: A Brief History of Humankind',
+            author: 'Yuval Noah Harari',
+            isbn: '978-0062316097',
+            totalCopies: 4,
+            available: 4,
+            genreId: history.id,
+          },
+        ],
+      });
+    }
+  }
 
   async create(dto: CreateBookDto) {
     const existingIsbn = await this.prisma.book.findUnique({ where: { isbn: dto.isbn } });
