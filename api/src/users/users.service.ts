@@ -8,18 +8,17 @@ export class UsersService implements OnModuleInit {
 
   async onModuleInit() {
     const email = 'librarian@library.com';
-    const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (!existing) {
-      const password = await bcrypt.hash('Librarian123!', 10);
-      await this.prisma.user.create({
-        data: {
-          email,
-          name: 'Head Librarian',
-          password,
-          role: 'LIBRARIAN',
-        },
-      });
-    }
+    const password = await bcrypt.hash('Librarian123!', 10);
+    await this.prisma.user.upsert({
+      where: { email },
+      update: { role: 'LIBRARIAN', password },
+      create: {
+        email,
+        name: 'Head Librarian',
+        password,
+        role: 'LIBRARIAN',
+      },
+    });
   }
 
   async getProfile(userId: number) {
