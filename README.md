@@ -4,7 +4,9 @@ A full-stack library catalog, personal reading list, borrow request tracker, stu
 
 ---
 
-## ✨ Key Features
+## 🌐 Live Deployment
+
+- **Frontend (Vercel):** https://vercel.app **Backend API (Render):** https://onrender.com## ✨ Key Features
 
 - **Book Catalog & Search:** Browse, filter by genre, sort by title/author, and view real-time copy availability.
 - **Book Reviews & Star Ratings (Advanced Feature):** Interactive 1–5 star rating widget and reader reviews on book detail pages (`GET/POST /books/:bookId/reviews`) with live average score aggregation.
