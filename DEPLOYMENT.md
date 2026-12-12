@@ -1,8 +1,8 @@
 # Deployment Guide & Production Notes
 
 ## Live URLs
-- **Frontend (Client):** `https://library-management-system-blue-nine.vercel.app` *(replace with your live Vercel/Netlify URL)*
-- **Backend (API):** `https://onrender.com` *(replace with your live Render/Railway URL)*
+- **Frontend (Client):** `https://library-management-system-blue-nine.vercel.app` *(replace with the live Vercel/Netlify URL)*
+- **Backend (API):** `https://onrender.com` *(replace with the live Render/Railway URL)*
 
 ---
 
